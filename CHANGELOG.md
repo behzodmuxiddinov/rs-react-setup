@@ -32,3 +32,37 @@
   to validate the parsed shape (a successful `JSON.parse` of the wrong shape is still accepted as `T`);
   consider the mount-time write and the `key`-change behaviour of the persist effect; unit test for the
   hook still owed (Feature 8).
+
+## 2026-12-10 — Styling approach: Tailwind CSS
+
+- **Did:** Added Tailwind v4 via the `@tailwindcss/vite` plugin — registered in `vite.config.ts`, `@import 'tailwindcss'` in `src/index.css`, imported from `src/main.tsx`. No styles written yet; this is setup only. Committed as `build: tailwindcss`.
+- **Options considered:** plain CSS files, CSS Modules (built into Vite, zero config), Tailwind utility classes. Criteria weighed: setup cost vs. payoff at this app size; effect on Feature 8 tests (RTL queries by role/text, so class names stay implementation detail unless asserted on); where remaining learning time goes, given the task is graded on React fundamentals rather than CSS; whether named scopes help or hinder; build and deploy impact. Noted that Tailwind is a CSS framework and not a component library — it ships no components — so the MUI/AntD prohibition does not cover it, though it is not part of the declared stack either. Reading pointed to: Vite — CSS & CSS Modules; Tailwind — install with Vite.
+- **Decision & justification:** Chose Tailwind. Student: "i know tailwind already so it's faster for me."
+- **Concepts explained:** Component library vs. CSS framework — Tailwind ships no components, so every element is still built by hand. Build-time vs. runtime dependencies and which section of `package.json` each belongs in.
+- **Skills used:** /log-decision
+- **TODO:** Move `tailwindcss` and `@tailwindcss/vite` from `dependencies` to `devDependencies`.
+
+## 2026-12-11 — Testing strategy: zero-branch presentational components (Feature 8)
+
+- **Did:** No test written for `src/components/layout/header.tsx`. Established the general rule for
+  presentational components rather than deciding this one component in isolation; no code changed.
+- **Options considered:** (A) dedicated unit test rendering `Header` and asserting the heading and
+  tagline are visible; (B) skip it entirely and spend the test budget on the update logic, the custom
+  hook, loading/error UI and the boundary fallback; (C) no isolated test, but let it be covered
+  incidentally by a higher-level `<App />` render test. Criteria weighed: what realistic bug the test
+  would catch (vs. failing only on a deliberate copy edit); user-visible behavior vs. an implementation
+  detail / snapshot of today's copy; the coverage math against the task's ≥80% statement and ≥50%
+  branch-function-line thresholds, and where effort buys the most of it; maintenance cost per test;
+  and the fact that the answer here sets a rule applying to every component of this shape. Reading
+  pointed to: `docs/README.md` → the Vitest and React Testing Library links, specifically RTL's guiding
+  principle on tests resembling how software is used.
+- **Decision & justification:** Chose **C**. Student: "skip it — zero-branch presentational components
+  get covered by App tests."
+- **Concepts explained:** A test whose only failure mode is an intentional copy change is a maintenance
+  cost without a payoff. Incidental coverage from an integration-level render vs. coverage bought one
+  isolated unit test at a time. Framed the question as a reusable rule so it is decided once rather
+  than per component.
+- **TODO:** The rule only holds if an `<App />`-level render test actually exists — that test is now
+  owed, and until it lands `Header` has no coverage at all. Carried over from the previous step:
+  outstanding `pnpm lint` / `pnpm format` errors, the unused `TLocalStorage` type, and the still-owed
+  unit test for `useLocalStorage`.
