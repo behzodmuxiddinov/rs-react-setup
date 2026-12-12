@@ -1,1 +1,92 @@
 @import 'tailwindcss';
+
+:root {
+  --layout-max-width: 1448px;
+}
+
+#root {
+  width: 100%;
+  max-width: var(--container-layout);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: var(--spacing-space-6);
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text);
+}
+
+@theme {
+  --container-layout: 1448px;
+  --width-search-input-min: 320px;
+
+  --height-input: 48px;
+  --size-icon: 20px;
+
+  /* Colors */
+  --color-background: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8fa;
+  --color-surface-sunken: #eef1f4;
+  --color-surface-icon: #f1f4f8;
+
+  --color-border: #e2e6ea;
+  --color-border-strong: #c9d0d8;
+
+  --color-text: #101828;
+  --color-text-secondary: #344054;
+  --color-text-tertiary: #4a5361;
+  --color-text-muted: #5b6472;
+  --color-text-disabled: #98a2b3;
+
+  --color-primary: #1d5fd1;
+  --color-primary-hover: #174a9f;
+  --color-primary-soft: #eaf1fd;
+  --color-primary-subtle: #f7faff;
+  --color-primary-border: #c9d9f5;
+  --color-primary-track: #c9d6ee;
+  --color-on-primary: #ffffff;
+
+  --color-danger: #b42318;
+  --color-danger-soft: #fee4e2;
+  --color-danger-subtle: #fffbfa;
+  --color-danger-border: #f1c4bf;
+
+  /* Spacing */
+  --spacing-space-1: 4px;
+  --spacing-space-2: 8px;
+  --spacing-space-3: 12px;
+  --spacing-space-4: 16px;
+  --spacing-space-6: 24px;
+  --spacing-space-7: 28px;
+  --spacing-space-8: 32px;
+  --spacing-space-9: 36px;
+  --spacing-space-11: 44px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 22px;
+  --text-3xl: 32px;
+  --text-display: 72px;
+  --text-button: 16px;
+
+  /* Icon positioning */
+  --spacing-icon-inset: 12px;
+  --spacing-icon-top: 14px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
