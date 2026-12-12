@@ -6,6 +6,12 @@ export interface GeoLocation {
   timezone: string;
 }
 
+export interface WeatherUnits {
+  temperature_unit: 'celsius' | 'fahrenheit';
+  wind_speed_unit: 'kmh' | 'mph';
+  precipitation_unit: 'mm' | 'inch';
+}
+
 export interface WeatherData {
   current: {
     time: string;
@@ -31,3 +37,5 @@ export interface WeatherData {
     sunset: string[];
   };
 }
+
+export type Units = 'metric' | 'imperial';

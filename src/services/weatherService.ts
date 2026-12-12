@@ -1,8 +1,21 @@
-import type { GeoLocation, WeatherData } from '../types/weather.type';
+import type { GeoLocation, Units, WeatherData, WeatherUnits } from '../types/weather.type';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+
+const WEATHER_UNITS: Record<Units, WeatherUnits> = {
+  metric: {
+    temperature_unit: 'celsius',
+    wind_speed_unit: 'kmh',
+    precipitation_unit: 'mm',
+  },
+  imperial: {
+    temperature_unit: 'fahrenheit',
+    wind_speed_unit: 'mph',
+    precipitation_unit: 'inch',
+  },
+};
 
 export async function getLocationCoordinates(location: string): Promise<GeoLocation> {
   const params = new URLSearchParams({
@@ -23,13 +36,14 @@ export async function getLocationCoordinates(location: string): Promise<GeoLocat
   return data?.results?.[0] as GeoLocation;
 }
 
-export async function getWeatherData(lat: number, lng: number): Promise<WeatherData> {
+export async function getWeatherData(lat: number, lng: number, unit: Units): Promise<WeatherData> {
   if (!lat || !lng) {
     throw new Error('Geolocation expected');
   }
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lng),
+    ...WEATHER_UNITS[unit],
 
     current: [
       'temperature_2m',

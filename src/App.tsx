@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import Header from './components/layout/header';
 import { SearchBar } from './components/shared/searchBar';
-import type { GeoLocation, WeatherData } from './types/weather.type';
+import type { GeoLocation, Units, WeatherData } from './types/weather.type';
 import { getLocationCoordinates, getWeatherData } from './services/weatherService';
 
 export function App() {
   const [city, setCity] = useState('');
+  const [unit, setUnit] = useState<Units>('metric');
   const [location, setLocation] = useState<GeoLocation | null>(null);
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -19,7 +20,7 @@ export function App() {
       setError(null);
       const locationData = await getLocationCoordinates(arg);
       const { latitude, longitude } = locationData;
-      const weatherData = await getWeatherData(latitude, longitude);
+      const weatherData = await getWeatherData(latitude, longitude, unit);
       setLocation(locationData);
       setWeather(weatherData);
     } catch (err) {
@@ -33,7 +34,14 @@ export function App() {
     <div className="w-full flex flex-col gap-3 items-center">
       <Header />
       <main className="w-full flex flex-col gap-space-4">
-        <SearchBar city={city} setCity={setCity} onSearch={handleSearch} isLoading={isLoading} />
+        <SearchBar
+          city={city}
+          setCity={setCity}
+          unit={unit}
+          setUnit={setUnit}
+          onSearch={handleSearch}
+          isLoading={isLoading}
+        />
         {error && <p className="text-danger">{error}</p>}
         {location && weather && (
           <section>

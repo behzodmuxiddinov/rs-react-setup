@@ -1,51 +1,41 @@
 import { useId } from 'react';
-import { IconSearch } from '../../assets/icons/iconSearch';
+import type { Units } from '../../types/weather.type';
+import { UnitSelector } from './unitSelector';
+import { CityInput } from './cityInput';
 
 interface SearchBarProps {
   city: string;
+  unit?: Units;
   setCity: (arg: string) => void;
   onSearch: (city: string) => void;
+  setUnit: (arg: Units) => void;
   isLoading?: boolean;
 }
 
-export function SearchBar({ city, setCity, onSearch, isLoading = false }: SearchBarProps) {
+export function SearchBar({
+  city,
+  setCity,
+  onSearch,
+  setUnit,
+  isLoading = false,
+  unit = 'metric',
+}: SearchBarProps) {
   const inputId = useId();
-
   const trimmed = city.trim();
   const canSubmit = trimmed.length > 0 && !isLoading;
-
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canSubmit) return;
     onSearch(trimmed);
   }
-
   return (
     <search>
       <form
         className="flex flex-wrap items-end gap-space-4 rounded-xl border border-border bg-surface p-space-4"
         onSubmit={handleSubmit}
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-          <label htmlFor={inputId} className="text-md">
-            City
-          </label>
-
-          <div className="relative">
-            <IconSearch className="absolute left-icon-inset top-icon-top size-icon" />
-            <input
-              id={inputId}
-              disabled={isLoading}
-              type="text"
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              placeholder="e.g. London"
-              autoComplete="off"
-              className="h-input w-full rounded-md border border-border-strong bg-surface pr-space-4 pl-space-11 text-button text-text placeholder:text-text-muted focus-visible:border-primary focus-visible:outline-primary"
-            />
-          </div>
-        </div>
-
+        <CityInput id={inputId} value={city} disabled={isLoading} onChange={setCity} />
+        <UnitSelector unit={unit} onChange={setUnit} />
         <button
           type="submit"
           disabled={!canSubmit}
