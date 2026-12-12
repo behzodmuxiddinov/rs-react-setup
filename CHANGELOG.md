@@ -66,3 +66,54 @@
   owed, and until it lands `Header` has no coverage at all. Carried over from the previous step:
   outstanding `pnpm lint` / `pnpm format` errors, the unused `TLocalStorage` type, and the still-owed
   unit test for `useLocalStorage`.
+
+## 2026-12-12 — State ownership: units selector (Feature 2)
+
+- **Did:** No code changed yet. Decided where the `units` value lives, ahead of rewiring
+  `src/components/shared/searchBar.tsx`, which currently holds `units` in local `useState` seeded from
+  an `initialUnits` prop.
+- **Options considered:** (A) `SearchBar` owns `units` in local state and passes it up at submit time
+  via `onSearch(city, units)`; (B) the app owns `units` and lends it to the form as a controlled
+  `value` + `onChange` pair. Criteria weighed: `SavedLocation.units` is stored per location and
+  Feature 4 allows per-item refetch, so the walkthrough of "save London in °C → switch to °F → search
+  Paris → refetch London" was used to test which owner can still answer _which units was London saved
+  with_; single source of truth vs. a copy that can go stale; the prop-seeds-state trap that `initialUnits`
+  currently walks into; and the contrast with `city`, which nothing outside the form needs. Reading
+  pointed to: `docs/hooks.md` → _Basic Hooks_ (`useState`), lifting state up.
+- **Decision & justification:** Chose **B** — the app owns `units`, the form reports changes. Student:
+  "because each saved location will keep its own units for refetch."
+- **Concepts explained:** Lifting state up — state belongs at the lowest level that still covers every
+  consumer, which is why `units` rises to the app while `city` stays local to the form. Seeding
+  `useState` from a prop makes a copy that silently ignores later prop changes; taking the value as a
+  prop instead removes the copy and the staleness with it. The controlled `value` + `onChange` shape.
+- **TODO:** Apply the rewiring in `SearchBar` (`initialUnits` → required `units` prop, add
+  `onUnitsChange`, drop `units` from the `onSearch` signature). Student is deliberately deferring the
+  per-location units wiring until the saved-locations collection exists (Feature 4); the ownership call
+  above is what makes that possible later.
+
+## 2026-12-12 — Where the fetch lives (Feature 3)
+
+- **Did:** No code yet — decided the mechanism before writing the fetch for Feature 3 (fetch, loading,
+  error). Noted that Open-Meteo takes coordinates, not a city name, so one search is two requests
+  (geocode → forecast), which is why `SavedLocation` carries `latitude` / `longitude`.
+- **Options considered:** (A) fetch directly in the form's `handleSubmit`; (B) submit sets a `query`
+  state and a `useEffect` watches it and fetches; (C) wrap either in a custom hook (`useWeather`) —
+  flagged as a separate _packaging_ question rather than a competing mechanism. Criteria weighed: what
+  actually triggers the fetch (a user event vs. synchronising with something outside React); the
+  out-of-order-response race (search London, then Paris, London lands last — what ends up on screen);
+  Strict Mode's intentional double-mount in dev and whether it causes duplicate requests; which option
+  is easiest to test with the network mocked (Feature 8); and whether the choice still holds for
+  Feature 4, where each saved card refetches itself with its own loading state. Reading pointed to:
+  `docs/hooks.md` → _Basic Hooks_ (`useEffect`), especially the cleanup function, plus the React docs'
+  _You Might Not Need an Effect_.
+- **Decision & justification:** Chose **A** — the fetch lives in the submit handler. Student: "because
+  the fetch is caused by the user clicking search."
+- **Concepts explained:** Effects are for synchronising with systems outside React, not for responding
+  to user events — an event handler is the natural home for work a click causes. Open-Meteo's two-step
+  geocode-then-forecast flow. That the custom-hook question is about packaging and can be answered
+  independently of the mechanism.
+- **TODO:** The out-of-order-response race (criterion 2) is **not** solved by choosing A — it still has
+  to be handled explicitly, by `AbortController` or by ignoring stale results. Option C (extracting a
+  custom hook) is **Deferred by student** — not yet asked as a real choice; revisit once the fetch
+  works and Feature 4 creates a second caller. Still owed from earlier steps: the `SearchBar` rewiring
+  for app-owned `units`, the `useLocalStorage` unit test, and an `<App />`-level render test.
