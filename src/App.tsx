@@ -1,29 +1,32 @@
 import { useState } from 'react';
 import Header from './components/layout/header';
 import { SearchBar } from './components/shared/searchBar';
-import type { GeoLocation, Units, WeatherData } from './types/weather.type';
+import type { GeoLocation, Units, OpenMeteoResponse } from './types/weather.type';
 import { getLocationCoordinates, getWeatherData } from './services/weatherService';
+import { WeatherDataCard } from './components/shared/weatherDataCard';
 
 export function App() {
   const [city, setCity] = useState('');
+  const [prevCity, setPrevCity] = useState('');
   const [unit, setUnit] = useState<Units>('metric');
-  const [location, setLocation] = useState<GeoLocation | null>(null);
-  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [_, setLocation] = useState<GeoLocation | null>(null);
+  const [weather, setWeather] = useState<OpenMeteoResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   async function handleSearch(arg: string) {
     try {
       setIsLoading(true);
-      setLocation(null);
-      setWeather(null);
       setError(null);
       const locationData = await getLocationCoordinates(arg);
       const { latitude, longitude } = locationData;
       const weatherData = await getWeatherData(latitude, longitude, unit);
       setLocation(locationData);
+      setPrevCity(city);
       setWeather(weatherData);
     } catch (err) {
+      setLocation(null);
+      setWeather(null);
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setIsLoading(false);
@@ -43,12 +46,7 @@ export function App() {
           isLoading={isLoading}
         />
         {error && <p className="text-danger">{error}</p>}
-        {location && weather && (
-          <section>
-            <span>{location.name}</span>
-            <span>{weather.current.apparent_temperature}</span>
-          </section>
-        )}
+        {!error && <WeatherDataCard city={prevCity} weather={weather} isLoading={isLoading} />}
       </main>
     </div>
   );
