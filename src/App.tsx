@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import Header from './components/layout/header';
 import { SearchBar } from './components/shared/searchBar';
-import type { GeoLocation, Units, OpenMeteoResponse } from './types/weather.type';
+import type { Units, OpenMeteoResponse } from './types/weather.type';
 import { getLocationCoordinates, getWeatherData } from './services/weatherService';
 import { WeatherDataCard } from './components/shared/weatherDataCard';
 
 export function App() {
   const [city, setCity] = useState('');
-  const [prevCity, setPrevCity] = useState('');
+  const [resolvedCity, setResolvedCity] = useState('');
   const [unit, setUnit] = useState<Units>('metric');
-  const [_, setLocation] = useState<GeoLocation | null>(null);
   const [weather, setWeather] = useState<OpenMeteoResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -19,13 +18,11 @@ export function App() {
       setIsLoading(true);
       setError(null);
       const locationData = await getLocationCoordinates(arg);
-      const { latitude, longitude } = locationData;
+      const { latitude, longitude, name } = locationData;
       const weatherData = await getWeatherData(latitude, longitude, unit);
-      setLocation(locationData);
-      setPrevCity(city);
+      setResolvedCity(name);
       setWeather(weatherData);
     } catch (err) {
-      setLocation(null);
       setWeather(null);
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -46,7 +43,7 @@ export function App() {
           isLoading={isLoading}
         />
         {error && <p className="text-danger">{error}</p>}
-        {!error && <WeatherDataCard city={prevCity} weather={weather} isLoading={isLoading} />}
+        {!error && <WeatherDataCard city={resolvedCity} weather={weather} isLoading={isLoading} />}
       </main>
     </div>
   );
