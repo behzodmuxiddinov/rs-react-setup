@@ -117,3 +117,66 @@
   custom hook) is **Deferred by student** — not yet asked as a real choice; revisit once the fetch
   works and Feature 4 creates a second caller. Still owed from earlier steps: the `SearchBar` rewiring
   for app-owned `units`, the `useLocalStorage` unit test, and an `<App />`-level render test.
+
+## 2026-12-13 — Feature 3 implemented; heading fix unblocks the push
+
+- **Did:** Student built out Feature 3 across ~20 commits: `src/services/weatherService.ts`
+  (`getLocationCoordinates` → geocoding API, `getWeatherData` → forecast API, with a `WEATHER_UNITS`
+  map translating `metric`/`imperial` into Open-Meteo's `temperature_unit` / `wind_speed_unit` /
+  `precipitation_unit`); `src/types/weather.type.ts`; and the presentation components
+  `weatherDataCard`, `weatherHeader`, `weatherDetails`, plus `cityInput`, `unitSelector` and
+  `ui/segment` split out of the original `SearchBar`. `App` now owns `city`, `unit`, `weather`,
+  `isLoading` and `error`, and `handleSearch` runs geocode-then-forecast in a `try/catch/finally`.
+  The `SearchBar` rewiring decided on 2026-12-12 was applied (`unit` + `setUnit` passed down).
+  Separately, `git push` was failing: the `.husky/pre-push` hook runs `pnpm test`, and the starter's
+  `src/App.test.tsx` asserts `getByRole('heading', …)` while `Header` rendered the title as a styled
+  `<p>`. Student changed it to `<h1>` (`b139ec6`); suite green, 22 commits pushed.
+- **Options considered:** For the failing test — (A) change the component to render a real heading
+  element; (B) change the test to query by text instead of by role. Criteria weighed: what a user
+  navigating by headings with a screen reader actually finds on the page, and which fix improves that
+  versus which one conceals it. Noted that `git push --no-verify` would bypass the hook but only
+  defers the problem, since Feature 8 requires a green suite regardless.
+- **Decision & justification:** Chose **A** — `<p>` → `<h1 className="text-2xl capitalize font-semibold">`.
+  Student identified the fix from the accessibility framing and applied it directly.
+- **Concepts explained:** CSS size is not semantics — `text-2xl` makes a paragraph look like a heading
+  without giving it the heading role, which is exactly what RTL's role query refused to match. The
+  accessible name comes from DOM text, not from CSS, so `capitalize` does not change what is announced.
+  Why a pre-push hook failure looks like a git problem but is not one. Noted that this validated the
+  student's own 2026-12-11 rule: the App-level test caught a real defect in `Header` that an isolated
+  `Header` test, written against the existing markup, would have missed.
+- **TODO:** Review pending on the Feature 3 code — the out-of-order-response race is still unhandled
+  (open since 2026-12-12); `getWeatherData` guards coordinates with `if (!lat || !lng)`, which rejects
+  the valid value `0`; `response.json()` is typed `any` and cast with `as`, so the API boundary is
+  unvalidated; `location` state is stored but never read; `prevCity` is set from `city` rather than
+  from the resolved result. Still owed: `useLocalStorage` unit test, tests for the service and the
+  error path, and the custom-hook packaging question (deferred 2026-12-12).
+
+## 2026-12-13 — Feature 3 review fixes
+
+- **Did:** Student worked through the review of the Feature 3 code. In `weatherService.ts`, the
+  coordinate guard `if (!lat || !lng)` became `if (isNaN(lat) || isNaN(lng))` — the original rejected
+  the valid value `0`, i.e. the equator and the prime meridian — and the thrown `Error` became a
+  `TypeError`, clearing an `unicorn(prefer-type-error)` lint warning. The `as GeoLocation` assertion on
+  the geocoding result was dropped. In `App.tsx`, the write-only `location` state was deleted, and
+  `prevCity` was renamed `resolvedCity` and is now set from the geocoder's `name` rather than from the
+  untrimmed `city` input. Lint, format, typecheck and tests all green.
+- **Options considered:** For the card's label — (A) show the text the user typed; (B) show the name
+  the geocoder resolved. Criteria weighed: a fuzzy match means `londn` can return London, so A can
+  label real weather with a typo; B tells the user _which_ Paris they got, since `GeoLocation` carries
+  `name` and usually `country` / `admin1`; and Feature 4 persists `SavedLocation.name`, so mislabelled
+  entries would outlive the search. Student first explained and defended A on predictability grounds —
+  it matches what is still in the input — then moved to B.
+- **Decision & justification:** Chose **B** — label from the resolved `name`. Student's earlier
+  reasoning for A ("hold the city name we already have, show it in the input and the card") was sound
+  for predictability; the mismatch and trimming cases moved them.
+- **Concepts explained:** `0` is falsy, so `!x` is the wrong test for "this number is missing" when `0`
+  is in range. Global `isNaN` coerces its argument (`isNaN(undefined)` is `true`) while `Number.isNaN`
+  does not (`Number.isNaN(undefined)` is `false`) — which matters because these values arrive from
+  `response.json()` and are untyped at runtime. Dropping an `as` assertion silences the compiler
+  without making the value safer. Naming state for what it holds rather than for when it was set.
+- **TODO:** `TypeError('Geolocation expected')` still reaches the user, because `App`'s `catch` puts
+  `err.message` straight on screen — programmer-error messages vs. human-readable ones is unresolved
+  (Feature 3 asks for the latter). Two review items still open and both unaddressed: the
+  **out-of-order-response race** (open since 2026-12-12) and the **untyped API boundary**
+  (`response.json()` is `any` in both service functions). Still owed: `useLocalStorage` unit test,
+  service and error-path tests, custom-hook packaging question (deferred 2026-12-12).
