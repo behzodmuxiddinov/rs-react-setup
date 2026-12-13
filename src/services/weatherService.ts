@@ -33,7 +33,7 @@ export async function getLocationCoordinates(location: string): Promise<GeoLocat
   if (!data?.results?.length) {
     throw new Error('City not found');
   }
-  return data?.results?.[0] as GeoLocation;
+  return data?.results?.[0];
 }
 
 export async function getWeatherData(
@@ -41,8 +41,8 @@ export async function getWeatherData(
   lng: number,
   unit: Units,
 ): Promise<OpenMeteoResponse> {
-  if (!lat || !lng) {
-    throw new Error('Geolocation expected');
+  if (isNaN(lat) || isNaN(lng)) {
+    throw new TypeError('Geolocation expected');
   }
   const params = new URLSearchParams({
     latitude: String(lat),
