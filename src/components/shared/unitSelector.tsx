@@ -1,5 +1,5 @@
 import type { Units } from '../../types/weather.type';
-import { Segment } from './segment';
+import { Segment } from '../../ui/segment';
 
 interface UnitSelectorProps {
   unit: Units;
