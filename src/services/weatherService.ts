@@ -1,4 +1,4 @@
-import type { GeoLocation, Units, WeatherData, WeatherUnits } from '../types/weather.type';
+import type { GeoLocation, OpenMeteoResponse, Units, WeatherUnits } from '../types/weather.type';
 
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 
@@ -36,7 +36,11 @@ export async function getLocationCoordinates(location: string): Promise<GeoLocat
   return data?.results?.[0] as GeoLocation;
 }
 
-export async function getWeatherData(lat: number, lng: number, unit: Units): Promise<WeatherData> {
+export async function getWeatherData(
+  lat: number,
+  lng: number,
+  unit: Units,
+): Promise<OpenMeteoResponse> {
   if (!lat || !lng) {
     throw new Error('Geolocation expected');
   }
