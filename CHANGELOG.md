@@ -267,3 +267,62 @@ That is a gap in the coaching, not a skip by the student.
   follow-on: whether `handleRefresh` takes `id` alone and reads `latitude` / `longitude` / `units` from
   the stored item, or continues to receive them from the caller. `handleAdd`'s duplicate rule (b) and
   the refresh signature (c) from the previous note are still unresolved.
+
+## 2026-12-14 — Error Boundary design & placement (Feature 7)
+
+- **Did:** Student wrote `src/components/common/errorBoundary.tsx` — a class component (the one place
+  a class is allowed, since hooks cannot catch render errors) with `getDerivedStateFromError`
+  normalising a thrown value to an `Error`, an injectable `fallback` render prop, an optional
+  `onReset`, and `resetKeys` compared with `Object.is` in `componentDidUpdate` so the boundary clears
+  itself when the underlying data changes. The default fallback carries `role="alert"`, a "Try again"
+  button wired to `reset`, and `error.message` shown only under `import.meta.env.DEV`. Mounted in
+  three places: one at the root in `main.tsx`, and two scoped inside `App` — around the weather card
+  (`resetKeys={[weather, error]}`) and around the saved list (`resetKeys={[locations]}`).
+- **Options considered:** Placement — a single root boundary, per-subtree boundaries, or both.
+  Recovery — a reset button, automatic reset on data change, or no recovery path. Fallback content —
+  full error detail, a generic message, or environment-dependent. Criteria weighed: which subtree each
+  boundary can actually catch (a boundary never catches errors thrown by the component it renders
+  inside, only by its children); whether one failing subtree should take down the whole page; what
+  stops "Try again" from looping straight back into the fallback when the cause persists; and what is
+  safe to show a user versus useful to a developer. Reading pointed to: `docs/README.md` → the Error
+  Boundary link.
+- **Decision & justification:** Root **plus** scoped boundaries. Student: "the root catches everything
+  they can't: Header and SearchBar, which sit outside both; errors in App's own render, including both
+  hooks, since useSavedLocations and useLocalStorage run in App." On the retry loop: "nothing stops it
+  but it isn't an infinite loop: each click is one render, and resetKeys only resets when the keys
+  actually change between renders." On the DEV-only error detail: "hiding `error.message` is
+  deliberate: it's written for developers, means nothing to users, and can leak internals such as
+  field names or API details."
+- **Concepts explained:** Why the Error Boundary is the single permitted class component — hooks have
+  no equivalent of `getDerivedStateFromError`/`componentDidCatch`. The split between those two: the
+  first runs in the render phase and must stay pure, the second runs in the commit phase and is where
+  side effects such as logging belong, and is the only place `errorInfo.componentStack` is available.
+- **TODO:** Two Feature 7 requirements are not met yet — **nothing is logged** (no `componentDidCatch`;
+  `getDerivedStateFromError` only sets state), and there is **no test-trigger button** anywhere in the
+  app. Two files fail `pnpm format` — the boundary is 4-space indented, oxfmt wants 2.
+
+## 2026-12-14 — Error Boundary logging & test trigger complete (Feature 7)
+
+- **Did:** Added `componentDidCatch(error, info)` to `ErrorBoundary` — it calls an optional `onError`
+  prop if supplied, otherwise logs `console.error('[ErrorBoundary]', error, info.componentStack)`.
+  Added `src/components/shared/crashTestButton.tsx`: a "Simulate crash" button whose `onClick` sets
+  `shouldCrash` state, so the _re-render_ throws rather than the handler. First mounted as a sibling of
+  the two scoped boundaries in `App`, then moved inside `WeatherDataCard` and `EmptyDataCard`, which
+  both sit under the card boundary.
+- **Options considered:** Trigger placement — outside the scoped boundaries (caught only by the root
+  boundary in `main.tsx`), or inside one of them. Criteria weighed: which claim about the boundary
+  architecture a reviewer actually gets to see proved. Mounted outside, the whole page is replaced by
+  the root fallback and the scoped boundaries are never exercised; mounted inside, the failure is
+  visibly contained to one panel while the saved-locations list beside it keeps working — which is the
+  design the student argued for when choosing root-plus-scoped placement.
+- **Decision & justification:** Moved the trigger inside the card subtree, so the demonstration matches
+  the containment claim rather than contradicting it.
+- **Concepts explained:** Error boundaries catch render-phase errors only — a `throw` inside an
+  `onClick` handler escapes to the console uncaught, because handlers run outside React's rendering.
+  The working shape is therefore _set state → re-render → throw_. `componentDidCatch` runs in the
+  commit phase, which is why logging belongs there and not in `getDerivedStateFromError`, and why
+  `info.componentStack` (the React tree path to the thrower) is only available there.
+- **TODO:** `App.tsx` still imports `CrashTestButton` after the move — a `no-unused-vars` lint **error**
+  and `TS6133`, so the build is currently red. Four files fail `pnpm format`. Unverified in the
+  browser: whether "Try again" actually recovers, since `shouldCrash` lives in the trigger's own state
+  and `resetKeys={[weather, error]}` may not clear it.
