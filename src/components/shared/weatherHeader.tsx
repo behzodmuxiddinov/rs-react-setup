@@ -4,11 +4,10 @@ interface Props {
   city: string;
   lat: number;
   lng: number;
-  unit: string;
+  unit: Units;
 }
 
 const WeatherHeader = ({ city, unit, lat, lng }: Props) => {
-  const tempUnit: Units = unit.includes('C') ? 'metric' : 'imperial';
   return (
     <div className="flex items-start justify-between gap-space-3">
       <div>
@@ -25,7 +24,7 @@ const WeatherHeader = ({ city, unit, lat, lng }: Props) => {
       </div>
 
       <span className="whitespace-nowrap rounded-pill bg-primary-soft px-space-4 py-space-2 text-md font-semibold text-primary">
-        {tempUnit === 'metric' ? <span>Metric · °C</span> : <span>Imperial · °F</span>}
+        {unit === 'metric' ? <span>Metric · °C</span> : <span>Imperial · °F</span>}
       </span>
     </div>
   );
