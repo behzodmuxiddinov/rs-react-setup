@@ -7,6 +7,7 @@ import SavedLocations from './components/shared/savedLocations';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { useSavedLocations } from './hooks/useSavedLocations';
 import { ErrorDataCard } from './components/shared/errorDataCard';
+import { ErrorBoundary } from './components/common/errorBoundary';
 
 export function App() {
   const [city, setCity] = useState('');
@@ -28,16 +29,25 @@ export function App() {
           isLoading={isLoading}
         />
         <div className="grid grid-cols-2 gap-3">
-          {error && <ErrorDataCard isLoading={isLoading} error={error} />}
-          {!error && (
-            <WeatherDataCard
-              city={resolvedCity}
-              weather={weather}
-              isLoading={isLoading}
-              handleAdd={handleAdd}
+          <ErrorBoundary resetKeys={[weather, error]}>
+            {error ? (
+              <ErrorDataCard isLoading={isLoading} error={error} />
+            ) : (
+              <WeatherDataCard
+                city={resolvedCity}
+                weather={weather}
+                isLoading={isLoading}
+                handleAdd={handleAdd}
+              />
+            )}
+          </ErrorBoundary>
+          <ErrorBoundary resetKeys={[locations]}>
+            <SavedLocations
+              locations={locations}
+              onRefresh={handleRefresh}
+              onRemove={handleRemove}
             />
-          )}
-          <SavedLocations locations={locations} onRefresh={handleRefresh} onRemove={handleRemove} />
+          </ErrorBoundary>
         </div>
       </main>
     </div>
