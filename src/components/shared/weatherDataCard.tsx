@@ -4,7 +4,7 @@ import type { OpenMeteoResponse } from '../../types/weather.type';
 import { IconLoading } from '../../assets/icons/iconLoading';
 import type { SavedLocation } from '../../types/savedLocations.type';
 import { EmptyDataCard } from './emptyDataCard';
-import { useSaveLocation } from '../../hooks/useSaveLocation';
+import { useSaveLocation } from '../../hooks/useSaveLocation/useSaveLocation';
 import { WeatherIndicator } from './weatherIndicator';
 import { CrashTestButton } from './crashTestButton';
 

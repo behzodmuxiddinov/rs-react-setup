@@ -4,8 +4,8 @@ import { SearchBar } from './components/shared/searchBar';
 import type { Units } from './types/weather.type';
 import { WeatherDataCard } from './components/shared/weatherDataCard';
 import SavedLocations from './components/shared/savedLocations';
-import { useWeatherSearch } from './hooks/useWeatherSearch';
-import { useSavedLocations } from './hooks/useSavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch/useWeatherSearch';
+import { useSavedLocations } from './hooks/useSavedLocations/useSavedLocations';
 import { ErrorDataCard } from './components/shared/errorDataCard';
 import { ErrorBoundary } from './components/common/errorBoundary';
 
