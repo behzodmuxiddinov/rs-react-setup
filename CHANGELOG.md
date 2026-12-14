@@ -326,3 +326,69 @@ That is a gap in the coaching, not a skip by the student.
   and `TS6133`, so the build is currently red. Four files fail `pnpm format`. Unverified in the
   browser: whether "Try again" actually recovers, since `shouldCrash` lives in the trigger's own state
   and `resetKeys={[weather, error]}` may not clear it.
+
+## 2026-12-14 — `useLocalStorage` unit tests; coverage baseline (Feature 8)
+
+- **Did:** Student wrote `src/hooks/useLocalStorage/useLocalStorage.test.ts` — 10 tests under two
+  `describe` blocks, using `renderHook` and `act`. Covers: returning `initialValue` when nothing is
+  stored; reading and parsing an existing value; falling back to `initialValue` on invalid JSON;
+  falling back when `getItem` itself throws (mocked via `vi.spyOn(Storage.prototype, …)`); reading
+  storage only once across re-renders; writing the initial value on mount; updating state and storage
+  through `setValue`; the functional-updater form; the value surviving unmount and a fresh mount; and
+  two keys staying independent. Suite is 11 passing across 2 files. First coverage run recorded the
+  baseline: **statements 42.28%, branches 23.07%, functions 32.25%, lines 43.71%** against the task's
+  80 / 50 / 50 / 80 thresholds — largest gaps are `weatherService.ts` (16.6%), `useSavedLocations.ts`
+  (23.1%), `savedLocationItem.tsx` (23.1%), `useWeatherSearch.ts` (31.3%), `searchBar.tsx` (38.5%).
+- **Options considered:** `max-lines-per-function` warns on the file (the outer `describe` callback
+  counts as a 100-line function). Student's first instinct was to delete test cases to satisfy it.
+  Options put instead: (A) an `overrides` entry in `.oxlintrc.json` disabling the rule for
+  `**/*.test.{ts,tsx}`; (B) splitting the file along its two inner `describe` blocks; (C) leaving the
+  warning in place, since `pnpm lint` exits 0 and nothing is blocked. Criteria weighed: whether the
+  rule says anything true about a test file, whether production code would lose protection, and how a
+  reviewer would read a disabled rule in the config. Deleting tests was set aside as the one option
+  that trades a 20-point coverage requirement for a cosmetic warning.
+- **Decision & justification:** Chose **C** — keep every test, change no configuration. Student: "no we
+  dont turn anything off, just log it."
+- **Concepts explained:** A linter encodes defaults someone else chose, not a specification —
+  `max-lines-per-function` targets production functions that have grown too many responsibilities,
+  while a long `describe` means a unit has many behaviours worth checking. Reading what a rule is for
+  and deciding whether it applies is part of the work. Also discussed: `keeps the value after unmount
+and a fresh mount` is the strongest test in the file because it asserts user-visible behaviour
+  rather than mechanism, whereas `reads storage only once` asserts a `getItem` call count — a claim
+  about implementation that would break under an equivalent `useMemo` rewrite, which sits awkwardly
+  with the student's own 2026-12-11 behaviour-not-implementation rule.
+- **TODO:** No test yet for `setItem` throwing (quota exceeded / Safari private mode), which happens
+  inside an effect. Next coverage targets: `useSavedLocations` update logic — which will also settle
+  whether the 2026-12-14 `useState` choice allows _"a failed refresh marks one item error and leaves
+  the others alone"_ to be tested without rendering — and `weatherService` with `fetch` mocked.
+
+## 2026-12-14 — Tests for the remaining custom hooks (Feature 8)
+
+- **Did:** Student added `useSavedLocations.test.ts`, `useSaveLocation.test.ts` and
+  `useWeatherSearch.test.ts`, each alongside its hook, and moved the hooks into per-hook folders. Suite
+  is now **46 passing across 5 files**; coverage rose from the 42.28% baseline to **statements 63.42%,
+  branches 40.38%, functions 58.06%, lines 63.47%** — functions now clears its 50% threshold.
+  `useSavedLocations.test.ts` mocks the service module with `vi.mock('../../services/weatherService')`
+  so no real request runs, and covers initial state from `localStorage`, add (append and
+  case-insensitive in-place replace), remove (including an unknown id), and refresh across the full
+  lifecycle: the API being called with the requested coordinates and unit, `loading` set while pending
+  with the previous error cleared, success storing rounded temp / time / unit, the no-`T` fallback
+  branch, the error path, the non-`Error` thrown-value fallback, that only the refreshed item changes,
+  and that a location removed mid-flight is not resurrected when its response lands.
+  Also confirmed: the coordinate-matching bug is fixed — `updateByCoords` is now `updateById` and
+  `handleRefresh` keys every patch on `id`, implementing the 2026-12-14 identity decision.
+- **Options considered:** Not a decision point — this was the student applying the earlier testing
+  strategy (2026-12-11) and identity decision (2026-12-14) to the remaining hooks.
+- **Decision & justification:** n/a — implementation of decisions already logged.
+- **Concepts explained:** Module mocking with `vi.mock` plus `vi.mocked` for typed access to the
+  stubbed function, as the spec's "no real network in tests" requires. Noted that two of these tests
+  are regression tests rather than coverage filler: _"updates the item even when the API returns
+  different coordinates"_ pins the behaviour that the coordinate bug violated, and _"does not bring
+  back a location removed while its refresh was pending"_ pins a race the student was not asked to
+  handle.
+- **TODO:** This settles the criterion left open when `useState` was chosen over `useReducer` on
+  2026-12-14 — the per-item update logic proved testable in isolation through `renderHook`, without a
+  component tree, a DOM or a network, though not as a standalone importable function. Remaining
+  coverage gaps: `weatherService.ts` 16.6% (needs `fetch` mocked), `savedLocationItem.tsx` 23.1%,
+  `errorBoundary.tsx` 25%, `weatherDetails.tsx` 25%, `searchBar.tsx` 38.5%. Branches at 40.38% is the
+  nearest failing threshold (needs 50%); statements and lines need 80%.
