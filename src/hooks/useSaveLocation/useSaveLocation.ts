@@ -1,5 +1,5 @@
-import type { OpenMeteoResponse } from '../types/weather.type';
-import type { SavedLocation } from '../types/savedLocations.type';
+import type { OpenMeteoResponse } from '../../types/weather.type';
+import type { SavedLocation } from '../../types/savedLocations.type';
 
 interface UseSaveLocationProps {
   weather: OpenMeteoResponse | null;

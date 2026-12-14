@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Units, OpenMeteoResponse } from '../types/weather.type';
-import { getLocationCoordinates, getWeatherData } from '../services/weatherService';
+import type { Units, OpenMeteoResponse } from '../../types/weather.type';
+import { getLocationCoordinates, getWeatherData } from '../../services/weatherService';
 
 export function useWeatherSearch() {
   const [resolvedCity, setResolvedCity] = useState('');

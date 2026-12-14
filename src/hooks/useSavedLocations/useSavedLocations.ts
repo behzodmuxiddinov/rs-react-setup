@@ -1,7 +1,7 @@
-import useLocalStorage from './useLocalStorage';
-import type { SavedLocation } from '../types/savedLocations.type';
-import type { Units } from '../types/weather.type';
-import { getWeatherData } from '../services/weatherService';
+import useLocalStorage from '../useLocalStorage/useLocalStorage';
+import type { SavedLocation } from '../../types/savedLocations.type';
+import type { Units } from '../../types/weather.type';
+import { getWeatherData } from '../../services/weatherService';
 
 type Updater = (prev: SavedLocation[]) => SavedLocation[];
 
