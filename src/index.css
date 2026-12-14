@@ -58,6 +58,7 @@ body {
   --spacing-space-2: 8px;
   --spacing-space-3: 12px;
   --spacing-space-4: 16px;
+  --spacing-space-5: 20px;
   --spacing-space-6: 24px;
   --spacing-space-7: 28px;
   --spacing-space-8: 32px;
@@ -89,4 +90,7 @@ body {
 
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.12);
+
+  --size-weather-placeholder: 56px;
+  --size-count-badge: 32px;
 }
