@@ -180,3 +180,90 @@
   **out-of-order-response race** (open since 2026-12-12) and the **untyped API boundary**
   (`response.json()` is `any` in both service functions). Still owed: `useLocalStorage` unit test,
   service and error-path tests, custom-hook packaging question (deferred 2026-12-12).
+
+## 2026-12-14 — Saved-locations collection: `useState` vs `useReducer` (Feature 4)
+
+- **Did:** Student built the Feature 4 scaffolding — `useSavedLocations` (add / remove / per-item
+  refresh over a `SavedLocation[]` persisted through `useLocalStorage`), `useSaveLocation`,
+  `useWeatherSearch`, `savedLocations` / `savedLocationItem` / `emptyDataCard` / `errorDataCard` /
+  `weatherIndicator` components, and `types/savedLocations.type.ts`. Two problems were then worked
+  through. First a hard `react-hooks(rules-of-hooks)` **error**: `WeatherDataCard` called
+  `useSaveLocation` _after_ an early `return <EmptyDataCard/>` for `weather === null`, so the hook
+  count changed between renders; fixed by moving the call above the early return, with the null guard
+  kept inside the handler. Second, `max-lines-per-function` (74 lines) on `useSavedLocations`: the bulk
+  was four inline copies of "walk the array and patch one item", three of them inside `handleRefresh`
+  alone. Student extracted a curried `updateByCoords(lat, lng, patch)` helper and reduced the hook to
+  ~50 lines. Lint exits 0, typecheck and tests green.
+- **Options considered:** (A) `useState` for the collection, with update logic inline or in helpers;
+  (B) `useReducer`, with a reducer function outside the component. Criteria weighed: whether the option
+  collapses the repeated array-patching into one place; how the per-item `idle → loading →
+success/error` lifecycle is expressed; whether `useReducer` can coexist with `useLocalStorage`,
+  which hands back `[value, setValue]` rather than owning its own state; and — flagged as the heaviest
+  criterion, since Feature 8 requires it — what each option demands in order to unit-test _"a failed
+  refresh marks that one item `error` and leaves the others untouched"_ without rendering anything.
+  Reading pointed to: `docs/hooks.md` → _Basic Hooks_ (`useState`) and _Advanced Hooks_ (`useReducer`),
+  in particular the reducer's signature and its being a plain function outside the component.
+- **Decision & justification:** Chose **A** — stay on `useState` via `useLocalStorage`, with the
+  `updateByCoords` helper. Student: "the helper fixed the duplication and i didn't need a reducer."
+- **Concepts explained:** Rules of Hooks and why an early `return` above a hook call breaks hook
+  ordering — the linter's complaint was about call _order_, not about the hook itself. That a `use`
+  prefix is a promise to the linter: `useSaveLocation` calls no hooks at all and is a plain function
+  wearing the name, which is why calling it conditionally was flagged. That a `max-lines-per-function`
+  warning is a symptom — the duplication, not the line count, was the thing worth fixing.
+- **TODO:** The testability criterion above was not part of the student's stated reasoning and is still
+  to be demonstrated — the Feature 8 test of the update logic will show whether `updateByCoords` and
+  the inline `setLocations` callbacks can be exercised without rendering. Carried: the **coordinate
+  lookup bug** — `handleRefresh` patches `loading` and `error` by the _requested_ `lat`/`lng` but
+  `success` by the API's _returned_ `latitude`/`longitude`, which Open-Meteo snaps to its grid cell, so
+  a successful refresh can match no item and strand it on `loading` (an `id` lookup is available and
+  unused); `SavedLocation` still diverges from the spec's fixed `weather?: { tempC; code; fetchedAt:
+number }`; the search race; the untyped `response.json()` boundary. Two files fail `pnpm format`.
+
+## 2026-12-14 — Note: add / remove / refresh behaviour was not put to the student as a decision
+
+Reconciling the log against the code: `handleAdd`, `handleRemove` and `handleRefresh` are recorded as
+_implemented_ in the entry above, but the design choices inside them were never presented as choices.
+That is a gap in the coaching, not a skip by the student.
+
+- **Did:** No code change — a record of what was built without an accompanying decision. Confirmed one
+  behaviour that is correct and traceable to an earlier decision: `savedLocationItem.tsx` refreshes with
+  `unit: location.units`, the item's own stored units rather than the app's current selector, which is
+  what the 2026-12-12 units-ownership decision was for and what `SavedLocation.units` exists to carry.
+- **Options considered:** Not presented at the time. The open questions are (a) **how an item is
+  identified** — the hook currently uses three different rules: `handleRemove` matches on `id`,
+  `handleRefresh` on a `latitude`/`longitude` pair, `handleAdd` dedupes on lowercased `name`;
+  (b) **what `handleAdd` does on a duplicate** — it currently replaces the existing entry, where
+  ignoring it or surfacing a message were alternatives; (c) **the `handleRefresh` signature** —
+  `{ lat, lng, unit }` versus an `id`, which also decides whether the caller or the hook reads the
+  stored units.
+- **Decision & justification:** Unresolved (not student's call) — these were never asked. Question (a)
+  is being put to the student now, since it is also the fix for the coordinate-matching bug carried in
+  the entry above.
+- **Concepts explained:** None this step.
+- **TODO:** Resolve (a) first — it subsumes the coordinate bug. Then (b) and (c), which are cheaper
+  once identity is settled.
+
+## 2026-12-14 — Item identity in the saved-locations collection (Feature 4)
+
+- **Did:** Decided the identity rule before rewriting `handleRefresh`. The hook currently uses three
+  different rules — `handleRemove` on `id`, `handleRefresh` on a `latitude`/`longitude` pair,
+  `handleAdd` on lowercased `name`.
+- **Options considered:** (A) by `id`; (B) by coordinates; (C) by name. Criteria weighed: whether the
+  key is stable across a round trip (an `id` is minted once by `crypto.randomUUID()`, whereas
+  Open-Meteo snaps coordinates to its grid cell and returns different numbers from those sent, and
+  names come from both user input and the geocoder); the reliability of `===` on floats that have
+  passed through a URL, JSON and `localStorage`; whether two saved items could collide on the key;
+  what `id` is in the spec's fixed `SavedLocation` shape for; and whether different operations using
+  different rules is defensible or merely how the code grew. Noted that `handleAdd` is a separate
+  question — "is this the same place the user already saved?" is identity-in-the-world, and a new item
+  has no `id` to match on yet. Reading pointed to: `docs/TASK.md` → Feature 4 and the `SavedLocation`
+  shape.
+- **Decision & justification:** Chose **A** — identify by `id`. Student: "by id, it never changes."
+- **Concepts explained:** A lookup key has to be stable across the round trip; the coordinate bug was
+  a direct consequence of keying on a value the API is free to change. Identity-in-the-list (`id`) vs.
+  identity-in-the-world (same place already saved), and why the two can legitimately use different
+  rules.
+- **TODO:** Apply it — `updateByCoords` → `updateById`, and `handleRefresh` keyed on `id`. Open
+  follow-on: whether `handleRefresh` takes `id` alone and reads `latitude` / `longitude` / `units` from
+  the stored item, or continues to receive them from the caller. `handleAdd`'s duplicate rule (b) and
+  the refresh signature (c) from the previous note are still unresolved.
