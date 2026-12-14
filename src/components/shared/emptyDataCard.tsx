@@ -1,4 +1,5 @@
 import { IconLoading } from '../../assets/icons/iconLoading';
+import { CrashTestButton } from './crashTestButton';
 
 export const EmptyDataCard = ({ isLoading }: { isLoading: boolean }) => {
   return (
@@ -9,6 +10,9 @@ export const EmptyDataCard = ({ isLoading }: { isLoading: boolean }) => {
           <IconLoading className="w-9 h-9" />
         </div>
       )}
+      <div className="w-full absolute -bottom-7">
+        <CrashTestButton />
+      </div>
     </div>
   );
 };

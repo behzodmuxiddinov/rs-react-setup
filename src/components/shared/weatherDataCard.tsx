@@ -6,6 +6,7 @@ import type { SavedLocation } from '../../types/savedLocations.type';
 import { EmptyDataCard } from './emptyDataCard';
 import { useSaveLocation } from '../../hooks/useSaveLocation';
 import { WeatherIndicator } from './weatherIndicator';
+import { CrashTestButton } from './crashTestButton';
 
 export const WeatherDataCard = ({
   weather,
@@ -50,6 +51,9 @@ export const WeatherDataCard = ({
           <IconLoading className="w-9 h-9" />
         </div>
       )}
+      <div className="w-full absolute -bottom-7">
+        <CrashTestButton />
+      </div>
     </div>
   );
 };
