@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { Units } from '../../types/weather.type';
 import { UnitSelector } from './unitSelector';
 import { CityInput } from './cityInput';
@@ -7,7 +7,7 @@ interface SearchBarProps {
   city: string;
   unit?: Units;
   setCity: (arg: string) => void;
-  onSearch: (city: string) => void;
+  onSearch: (city: string, unit: Units) => void;
   setUnit: (arg: Units) => void;
   isLoading?: boolean;
 }
@@ -23,11 +23,19 @@ export function SearchBar({
   const inputId = useId();
   const trimmed = city.trim();
   const canSubmit = trimmed.length > 0 && !isLoading;
+  const [lastSearchedCity, setLastSearchedCity] = useState('');
   function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canSubmit) return;
-    onSearch(trimmed);
+    setLastSearchedCity(trimmed);
+    onSearch(trimmed, unit);
   }
+
+  function handleUnitChange(next: Units) {
+    setUnit(next);
+    if (lastSearchedCity) onSearch(lastSearchedCity, next);
+  }
+
   return (
     <search>
       <form
@@ -35,7 +43,7 @@ export function SearchBar({
         onSubmit={handleSubmit}
       >
         <CityInput id={inputId} value={city} disabled={isLoading} onChange={setCity} />
-        <UnitSelector unit={unit} onChange={setUnit} />
+        <UnitSelector unit={unit} onChange={handleUnitChange} />
         <button
           type="submit"
           disabled={!canSubmit}
