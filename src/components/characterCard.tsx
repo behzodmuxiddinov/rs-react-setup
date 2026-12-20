@@ -16,7 +16,7 @@ export function CharacterCard({ character, isActive }: CharacterCardProps) {
       to={{ pathname: generatePath(ROUTES.characterDetails, { id: String(character.id) }), search }}
       aria-current={isActive ? 'true' : undefined}
       className={[
-        'flex flex-col gap-3 rounded-xl border-2 bg-surface p-2.5 text-fg no-underline transition-colors hover:text-fg',
+        'h-full flex flex-col  gap-3 rounded-xl border-2 bg-surface p-2.5 text-fg no-underline transition-colors hover:text-fg',
         isActive ? 'border-accent' : 'border-transparent hover:border-line-strong',
       ].join(' ')}
     >
@@ -26,7 +26,7 @@ export function CharacterCard({ character, isActive }: CharacterCardProps) {
         loading="lazy"
         className="aspect-square w-full rounded-lg bg-surface-active object-cover"
       />
-      <div className="flex flex-col gap-1 px-1 pb-1">
+      <div className="flex flex-col justify-between h-full gap-1 px-1 pb-1">
         <span className="text-base font-semibold">{character.name}</span>
         <span className="text-sm text-fg-muted">
           <StatusBadge status={character.status} /> · {character.species}
