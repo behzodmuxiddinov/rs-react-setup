@@ -26,6 +26,7 @@ export const router = createBrowserRouter([
             element: <DetailsPanel />,
             loader: detailsLoader,
             errorElement: <ErrorMessage />,
+            shouldRevalidate: ({ currentParams, nextParams }) => currentParams.id !== nextParams.id,
           },
         ],
       },
