@@ -1,4 +1,4 @@
-import { createBrowserRouter, redirect } from 'react-router';
+import { createBrowserRouter, redirect, type RouteObject } from 'react-router';
 import { RootLayout } from '../layouts/rootLayout';
 import { CatalogPage } from '../pages/catalogPage/catalogPage';
 import { DetailsPanel } from '../pages/detailsPanel/detailsPanel';
@@ -8,11 +8,13 @@ import { ROUTES } from './path';
 import { catalogLoader } from '../pages/catalogPage/catalogLoader';
 import { detailsLoader } from '../pages/detailsPanel/detailsLoader';
 import { ErrorMessage } from '../components/error/errorMessage';
+import { Loader } from '../components/loader';
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: ROUTES.root,
     element: <RootLayout />,
+    hydrateFallbackElement: <Loader />,
     children: [
       { index: true, loader: () => redirect(`${ROUTES.characters}?page=1`) },
       {
@@ -34,4 +36,6 @@ export const router = createBrowserRouter([
       { path: '*', element: <NotFoundPage /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);
