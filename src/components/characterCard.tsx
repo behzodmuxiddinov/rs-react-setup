@@ -27,7 +27,7 @@ export function CharacterCard({ character, isActive }: CharacterCardProps) {
         className="aspect-square w-full rounded-lg bg-surface-active object-cover"
       />
       <div className="flex flex-col justify-between h-full gap-1 px-1 pb-1">
-        <span className="text-base font-semibold">{character.name}</span>
+        <span className="text-base font-semibold">{character.name}</span>{' '}
         <span className="text-sm text-fg-muted">
           <StatusBadge status={character.status} /> · {character.species}
         </span>
