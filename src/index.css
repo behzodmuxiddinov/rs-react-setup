@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  /* Layout */
+  --container-layout: 1448px;
+
+  /* Fonts */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', sans-serif;
+
+  /* Colors */
+  --color-bg: #0f1416;
+  --color-header: #121a1d;
+  --color-surface: #182024;
+  --color-surface-active: #1e2a2e;
+
+  --color-line: #263238;
+  --color-line-strong: #2f3d42;
+
+  --color-fg: #e8eef0;
+  --color-fg-soft: #b9c7cc;
+  --color-fg-muted: #9fb0b6;
+  --color-fg-subtle: #7d8f95;
+  --color-fg-disabled: #5b6b70;
+
+  --color-accent: #a6e05a;
+  --color-accent-hover: #c8f08e;
+  --color-on-accent: #0f1416;
+
+  --color-alive: #7fd35b;
+  --color-dead: #e5484d;
+  --color-unknown: #8a9aa0;
+
+  --color-tint-1: #2f4a3a;
+  --color-tint-2: #3a3f5c;
+  --color-tint-3: #4a3a2f;
+  --color-tint-4: #2f4450;
+  --color-tint-5: #4b3550;
+  --color-tint-6: #3d4a2c;
+
+  /* Spacing */
+  --spacing-space-1: 4px;
+  --spacing-space-2: 8px;
+  --spacing-space-3: 12px;
+  --spacing-space-4: 16px;
+  --spacing-space-5: 20px;
+  --spacing-space-6: 24px;
+  --spacing-space-7: 28px;
+  --spacing-space-8: 32px;
+  --spacing-space-9: 36px;
+  --spacing-space-11: 44px;
+
+  /* Sizes */
+  --spacing-icon: 20px;
+  --spacing-input: 48px;
+  --spacing-search-min: 320px;
+  --spacing-count-badge: 32px;
+
+  /* Icon positioning */
+  --spacing-icon-inset: 12px;
+  --spacing-icon-top: 14px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 22px;
+  --text-3xl: 32px;
+  --text-display: 72px;
+  --text-button: 16px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-base text-fg;
+  }
+
+  #root {
+    @apply mx-auto min-h-screen w-full max-w-layout p-space-6;
+  }
+
+  a {
+    @apply text-accent hover:text-accent-hover;
+  }
+}
