@@ -42,3 +42,18 @@
   - (B) Deferred by student — "we make decision later". Revisit before any cart store code is written; it blocks the store shape.
 - **Concepts explained:** Context has no selective subscription (every consumer re-renders on value change), so it suits rarely-changing cross-cutting values; a store with selectors suits frequently-changing state like the cart. Feature 5 mandates Context for theme; Feature 6 grades the articulated reason.
 - **TODO:** (A) confirm theme-in-Context and write the Feature 6 rationale. (B) cart item shape still open — gates the store.
+
+> **2026-12-25 — Note:** `CHANGELOG.md` was edited directly by the student (not through the AI-maintained record) — the three entries covering the product-fetching layer were discarded. At the student's request the log now records the **current state** of a piece of work rather than each successive edit; the discarded work is restated below as one entry.
+
+## 2026-12-25 — Product data loading for the catalog (student-written, current state)
+
+- **Did:** Student built the product-fetching layer:
+  - `src/types/product.type.ts` — `Product` interface matching the FakeStore API shape.
+  - `src/services/catalogService.ts` — `getProducts(): Promise<Product[]>` fetching `https://fakestoreapi.com/products`; returns `[]` on 404, throws on other non-ok responses.
+  - `src/pages/catalogPage/catalogLoader.ts` — route loader calling `getProducts()`, wrapped in try/catch that re-throws an `Error`.
+  - `src/app/router.tsx` — `catalogLoader` wired to the `/catalog` route; index redirect simplified to `ROUTES.catalog`.
+- **Options considered:** Where product data is fetched — a React Router `loader` vs fetching inside the component vs holding products in the Zustand store. Criteria: products are server data the app does not own, versus the cart which is client state; and the Task 4 pairing (Zustand → TanStack Query) which would replace a loader-based approach.
+- **Decision & justification:** Unresolved (not student's call) — the coach flagged the loader during review but never put it as an explicit decision point with criteria beforehand, so there was nothing to justify at the time. The student has settled in practice that products are **not** store state; the one-line reason is still owed.
+- **Concepts explained:** Object-spreading an array yields index-keyed properties rather than an array (an earlier `return { ...data }` bug, since fixed); `response.json()` is untyped at runtime so the `Promise<Product[]>` annotation is an assertion, not a guarantee; React Router forwards any thrown value to the route's `errorElement`; mapping 404 to `[]` makes an empty catalog a success path the page must render.
+- **Verification:** `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm format` all clean.
+- **TODO:** `catalogService.ts` error string still reads "Failed to load characters". Catalog page still renders a placeholder — loader data not consumed yet. Cart item shape deferred (blocking the store). Feature 6 Context-vs-store rationale owed.
