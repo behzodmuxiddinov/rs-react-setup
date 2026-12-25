@@ -23,3 +23,22 @@
 - **Decision & justification:** Tailwind — "i picked tailwind because it's faster than writing plain css."
 - **Concepts explained:** Utility CSS framework vs component library and why only the latter is excluded; that the `@custom-variant dark (&:where([data-theme='dark'] ...))` rule presupposes a `data-theme` attribute and therefore anticipates — but does not settle — the theme-state decision.
 - **TODO:** Theme state (Context vs Zustand store) still undecided and now partially implied by the CSS — must be decided and justified explicitly, as it is the graded written rationale for Feature 6. Store shape still undecided.
+
+## 2026-12-25 — Routing skeleton (student-written)
+
+- **Did:** Student implemented the routing layer: `src/app/path.ts` (`ROUTES` const object, `as const`), `src/app/router.tsx` (`createBrowserRouter` with a `RootLayout` parent, index route redirecting to `/catalog?page=1`, catalog / about / splat children, `errorElement`, `hydrateFallbackElement`), `src/layouts/rootLayout.tsx` (`Outlet`), and placeholder `src/components/header.tsx`, `src/components/loader.tsx`, `src/components/error/errorMessage.tsx`, plus `catalogPage` / `aboutPage` / `notFoundPage`. `src/main.tsx` now renders `RouterProvider` instead of `App`. Implements the already-logged React Router decision.
+- **Options considered:** Route list and folder layout (feature-folder pages vs flat), and whether the 404 is a splat route or a router-level `errorElement`. Not put to the student as an explicit decision point before they built it.
+- **Decision & justification:** Unresolved (not student's call) — the route-structure question was never asked; the student chose a structure while implementing. The library choice it rests on is logged and justified above.
+- **Concepts explained:** Reviewed the student's code — orphaned `App.tsx` / `App.test.tsx` after the `RouterProvider` switch, `ROUTES.notFound` declared but `'*'` hard-coded at the use site, commented-out `catalogLoader` import, `hydrateFallbackElement` without SSR hydration, and no `/cart` route yet despite Feature 4 requiring the cart to survive navigation.
+- **Verification:** `pnpm lint` clean, `pnpm exec tsc --noEmit` clean, `pnpm test` 1/1 passing. `pnpm format` fails on all 8 new files (4-space indent vs oxfmt's 2) — needs `pnpm format:fix`.
+- **TODO:** Store shape and theme-state (Context vs store) still undecided — both blocking. `/cart` route missing. `App.tsx` dead code.
+
+## 2026-12-25 — Theme state and cart item shape
+
+- **Did:** No code. Put two open design decisions to the student: (A) where theme state lives, (B) the cart item shape.
+- **Options considered:** (A) React Context vs the Zustand store for the theme value — criteria: how often the value changes, how many components read it, and Context's lack of selective subscription. Reading: `docs/context-api.md`. (B) `{ id, quantity }` vs a full product copy `{ id, title, price, image, quantity }` — criteria: what the cart page can render after a reload before products are fetched, and which shape can show a stale price. Reading: `docs/state-management.md`.
+- **Decision & justification:**
+  - (A) Student answered "i will use zustand", with no reason given. Coach then surfaced that `docs/TASK.md` Feature 5 (15 pts) _requires_ the theme switch to be implemented with the Context API, so this is constrained by the spec rather than open. Pick pending revision; the graded part (Feature 6, 5 pts — the written why-Context-not-store rationale) is still owed in the student's own words.
+  - (B) Deferred by student — "we make decision later". Revisit before any cart store code is written; it blocks the store shape.
+- **Concepts explained:** Context has no selective subscription (every consumer re-renders on value change), so it suits rarely-changing cross-cutting values; a store with selectors suits frequently-changing state like the cart. Feature 5 mandates Context for theme; Feature 6 grades the articulated reason.
+- **TODO:** (A) confirm theme-in-Context and write the Feature 6 rationale. (B) cart item shape still open — gates the store.
