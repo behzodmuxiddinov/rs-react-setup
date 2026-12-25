@@ -57,3 +57,36 @@
 - **Concepts explained:** Object-spreading an array yields index-keyed properties rather than an array (an earlier `return { ...data }` bug, since fixed); `response.json()` is untyped at runtime so the `Promise<Product[]>` annotation is an assertion, not a guarantee; React Router forwards any thrown value to the route's `errorElement`; mapping 404 to `[]` makes an empty catalog a success path the page must render.
 - **Verification:** `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm format` all clean.
 - **TODO:** `catalogService.ts` error string still reads "Failed to load characters". Catalog page still renders a placeholder — loader data not consumed yet. Cart item shape deferred (blocking the store). Feature 6 Context-vs-store rationale owed.
+
+## 2026-12-25 — Catalog page and product card (student-written)
+
+- **Did:** Student connected the catalog to its loader and built the card UI:
+  - `src/pages/catalogPage/catalogPage.tsx` — reads `useLoaderData<typeof catalogLoader>()` and renders a responsive grid of `ProductCard`.
+  - `src/components/productCard.tsx` — image, title, formatted price, a rotating tint class per product id, and either an "add" button or a `QuantityStepper` depending on a `quantity` prop. Takes `quantity`, `onAdd`, `onUpdateQuantity` as optional props.
+  - `src/components/quantityStepper.tsx` — increment/decrement control with `min`/`max` guards and aria-labels.
+  - `src/pages/catalogPage/catalogLoader.ts` — annotated `Promise<Product[]>`.
+- **Options considered:** How the card gets cart data — props passed down from the page vs the card subscribing to the store itself. Criteria: which components re-render when one product's quantity changes, and whether the page must subscribe to the whole cart to pass props down. Raised in review this session; not settled.
+- **Decision & justification:** Unresolved — the props-vs-subscription question was put to the student this session and has not been answered. The current prop signature is provisional and no store exists yet to wire it to.
+- **Concepts explained:** Typing loader data via `useLoaderData<typeof catalogLoader>()` instead of casting; that a parent passing cart props down must itself subscribe to the cart, which re-renders the whole grid on any quantity change — the opposite of the selective-subscription argument used to choose Zustand.
+- **Code review raised:** `QuantityStepper` uses `<details>` as its wrapper with no `<summary>`, so it renders as a collapsed disclosure widget and hides its buttons; `console.log(data)` left in `catalogPage.tsx`; empty-catalog case (`[]` from a 404) renders an empty grid with no message; dead `typeof id === 'number'` branch in `productCard.tsx` since `Product['id']` is typed `number`; `group-hover:scale-105` on the image with no `group` class on the article; UI strings mix English and Uzbek ("Savatga", "miqdori") which will also decide E2E locator text.
+- **Verification:** `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm format` all clean.
+- **TODO:** Cart item shape still deferred (blocking the store). Feature 6 rationale owed. "Failed to load characters" string still in `catalogService.ts`.
+
+## 2026-12-25 — Review fixes: stepper element, stray log
+
+- **Did:** Student replaced the `<details>` wrapper in `src/components/quantityStepper.tsx` with a `<div>` (the control now renders instead of collapsing) and removed `console.log(data)` from `catalogPage.tsx`. The wrapper's group `aria-label` was dropped in the swap; the individual buttons keep theirs.
+- **Decision & justification:** n/a — corrective fixes from code review, no design choice involved.
+- **Card props vs store subscription:** still open. Student stated the intent as "functions are for now, we will replace them with actions of store" — a mechanism, not yet a shape: `ProductCard` still declares `quantity`, `onAdd` and `onUpdateQuantity`, which implies the page subscribes and passes data down, while "card calls store actions" implies the card subscribes for itself. Asked the student to say which, and why, in one line.
+- **Verification:** `pnpm exec tsc --noEmit` clean; `pnpm format` fails on the two edited files (indentation back to 4 spaces) — needs `pnpm format:fix`.
+- **TODO:** Cart item shape still deferred (blocking). Card props-vs-subscription open. Feature 6 rationale owed. "Failed to load characters" string still in `catalogService.ts`.
+
+## 2026-12-25 — Store shape: cart item and component subscription
+
+- **Did:** No code yet — the two decisions that gate the cart store are now settled.
+- **Options considered:**
+  - Cart item: `{ id, quantity }` vs a copy of the product (`{ id, title, price, image, quantity }`). Criteria: what `/cart` can render after a reload before products are fetched, and which shape can show a price that has since changed on the server.
+  - Card data flow: `ProductCard` receives `quantity` + callbacks as props from a subscribing `CatalogPage`, vs the card subscribing to the store itself with its own selector. Criteria: which components re-render when one product's quantity changes (Feature 3 grades partial updates), and testability in isolation.
+  - Reading: `docs/state-management.md` (Zustand selectors).
+- **Decision & justification:** Student chose **a copy of the product** as the cart item, and **the card subscribes to the store itself**. Declined by student — picks given, no reason offered for either. Justification still owed (one line each).
+- **Concepts explained:** A self-contained cart item renders without the catalog loader after a reload but can hold a stale price; a parent that subscribes to the cart in order to pass props down re-renders every card on any quantity change, which is the opposite of the selective-subscription behaviour Zustand was chosen for.
+- **TODO:** Justifications owed for both picks. Cart store not yet written. Persistence approach undecided. Feature 6 Context-vs-store rationale owed. Theme not started. `/cart` route missing. "Failed to load characters" string in `catalogService.ts`.
