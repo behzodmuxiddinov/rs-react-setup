@@ -4,7 +4,7 @@ import { CatalogPage } from '../pages/catalogPage/catalogPage';
 import { AboutPage } from '../pages/aboutPage/aboutPage';
 import { NotFoundPage } from '../pages/notFoundPage/notFoundPage';
 import { ROUTES } from './path';
-// import { catalogLoader } from '../pages/catalogPage/catalogLoader';
+import { catalogLoader } from '../pages/catalogPage/catalogLoader';
 import { ErrorMessage } from '../components/error/errorMessage';
 import { Loader } from '../components/loader';
 
@@ -18,7 +18,7 @@ export const routes: RouteObject[] = [
       {
         path: ROUTES.catalog,
         element: <CatalogPage />,
-        // loader: catalogLoader,
+        loader: catalogLoader,
         errorElement: <ErrorMessage />,
       },
       { path: ROUTES.about, element: <AboutPage /> },
