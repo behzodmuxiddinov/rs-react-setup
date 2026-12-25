@@ -13,22 +13,17 @@ const TINT_CLASSES = [
 type ProductCardProps = {
   product: Product;
   quantity?: number;
-  onAdd?: (product: Product) => void;
-  onUpdateQuantity?: (productId: Product['id'], nextQuantity: number) => void;
+  onAdd: (product: Product) => void;
+  onDecrease: (id: Product['id']) => void;
 };
 
-export const ProductCard = ({
-  product,
-  quantity = 0,
-  onAdd,
-  onUpdateQuantity,
-}: ProductCardProps) => {
+export const ProductCard = ({ product, quantity = 0, onAdd, onDecrease }: ProductCardProps) => {
   const { id, image, price, title } = product;
-  const numericId =
-    typeof id === 'number' && Number.isFinite(id)
-      ? Math.trunc(Math.abs(id))
-      : Math.abs(String(id).codePointAt(0) ?? 0);
-  const tintClass = TINT_CLASSES[numericId % TINT_CLASSES.length];
+  const handleQuantityChange = (nextQuantity: number) => {
+    if (nextQuantity > quantity) onAdd(product);
+    if (nextQuantity < quantity) onDecrease(id);
+  };
+  const tintClass = TINT_CLASSES[id % TINT_CLASSES.length];
   const formattedPrice = price.toFixed(2);
   return (
     <article className="flex h-full flex-col gap-space-3 rounded-md border border-line bg-surface p-space-3 transition-colors">
@@ -48,11 +43,7 @@ export const ProductCard = ({
         <div className="flex items-end justify-between gap-space-3">
           <p className="text-sm text-fg-muted">${formattedPrice}</p>
           {quantity > 0 ? (
-            <QuantityStepper
-              value={quantity}
-              label={title}
-              onChange={(nextQuantity) => onUpdateQuantity?.(id, nextQuantity)}
-            />
+            <QuantityStepper value={quantity} label={title} onChange={handleQuantityChange} />
           ) : (
             <button
               type="button"
