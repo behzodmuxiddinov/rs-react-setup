@@ -14,7 +14,7 @@ export const routes: RouteObject[] = [
     element: <RootLayout />,
     hydrateFallbackElement: <Loader />,
     children: [
-      { index: true, loader: () => redirect(`${ROUTES.catalog}?page=1`) },
+      { index: true, loader: () => redirect(`${ROUTES.catalog}`) },
       {
         path: ROUTES.catalog,
         element: <CatalogPage />,
