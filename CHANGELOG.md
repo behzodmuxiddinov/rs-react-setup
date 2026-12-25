@@ -90,3 +90,17 @@
 - **Decision & justification:** Student chose **a copy of the product** as the cart item, and **the card subscribes to the store itself**. Declined by student — picks given, no reason offered for either. Justification still owed (one line each).
 - **Concepts explained:** A self-contained cart item renders without the catalog loader after a reload but can hold a stale price; a parent that subscribes to the cart in order to pass props down re-renders every card on any quantity change, which is the opposite of the selective-subscription behaviour Zustand was chosen for.
 - **TODO:** Justifications owed for both picks. Cart store not yet written. Persistence approach undecided. Feature 6 Context-vs-store rationale owed. Theme not started. `/cart` route missing. "Failed to load characters" string in `catalogService.ts`.
+
+## 2026-12-25 — Cart store (student-written)
+
+- **Did:** Student created `src/store/useCartStore.ts` — a Zustand store with `items: CartItem[]` (`CartItem extends Product` with `quantity`, matching the logged product-copy decision) and actions `addToCart`, `decreaseQuantity` (removes the item at zero), `removeFromCart`, `clearCart`, all via `set` with no mutation. Totals are derived, not stored: `selectTotalCount` and `selectTotalPrice` are exported selector functions. The store is wrapped in Zustand's `persist` middleware under the key `cart`. `CatalogPage` was wired to the store and `ProductCard`'s props changed to `onAdd` / `onDecrease` with a `handleQuantityChange` adapter for the stepper.
+- **Options considered:** Persistence — Zustand's `persist` middleware vs a store subscription vs a custom `localStorage` hook. Criteria: where the sync logic lives, rehydration on load, and testability. Not put to the student before implementing.
+- **Decision & justification:**
+  - Totals derived rather than stored — implements the shape question raised earlier; consistent with avoiding drift between `items` and cached totals.
+  - Persistence via `persist` middleware: Unresolved (not student's call) — the persistence decision point was never put to the student with criteria; they chose while implementing. One-line justification owed (Feature 7).
+- **Concepts explained / code review raised:**
+  - **The wiring contradicts the logged decision.** `CatalogPage` subscribes with `useCartStore((state) => state.items)` and passes `quantity` down as a prop, which is the props-drilling option the student explicitly rejected in favour of "card subscribes to store itself". Because the page subscribes to the whole `items` array, any quantity change re-renders the page and every card in the grid — the behaviour Feature 3 (partial updates, 15 pts) grades against.
+  - `items.find(...)` per card is an O(n) lookup inside an O(n) map; a record keyed by id would make each card's lookup O(1).
+  - Dead code: the `numericId` block is commented out rather than deleted in `productCard.tsx`; `onAdd?.(product)` keeps optional chaining although `onAdd` is now a required prop.
+- **Verification:** `pnpm exec tsc --noEmit` clean; `pnpm test` 1/1 (no store tests yet); `pnpm lint` warns `max-lines-per-function` (54 > 50) on `ProductCard`; `pnpm format` fails on 3 files (indentation back to 4 spaces).
+- **TODO:** Reconcile the card wiring with the logged subscription decision. Justifications owed: product-copy, card-subscribes, persistence. No store unit tests yet (Feature 8). `/cart` route and cart page missing. Theme not started (Features 5, 6). "Failed to load characters" string in `catalogService.ts`.
