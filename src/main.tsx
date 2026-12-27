@@ -17,6 +17,7 @@ import { createRoot } from 'react-dom/client';
 import { router } from './app/router';
 import './index.css';
 import { RouterProvider } from 'react-router';
+import { ThemeProvider } from './context/themeContext';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -25,6 +26,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <ThemeProvider>
+      <RouterProvider router={router} />
+    </ThemeProvider>
   </StrictMode>,
 );
