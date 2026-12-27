@@ -140,3 +140,36 @@
 - **Concepts explained / code review raised:** `oxlint react(memo-dependencies)` flags the `useMemo` deps as `[theme]` while the value also closes over `toggleTheme`, which is recreated each render. Harmless today because `toggleTheme` only calls `setTheme` with the functional updater, but a stale closure waiting to happen. Two correct fixes offered — `useCallback([])` on `toggleTheme` and list it, or define `toggleTheme` inside the `useMemo` — for the student to choose between.
 - **Verification:** `pnpm exec tsc --noEmit` clean; `pnpm lint` one warning (above); `pnpm format` fails on `src/context/themeContext.tsx` (4-space indentation again).
 - **TODO:** Unchanged — Feature 6 rationale, card subscription (Feature 3), total selectors in the header, three owed justifications, tests, E2E, `/cart` route, "Failed to load characters" string.
+
+## 2026-12-27 — Cart drawer (student-written)
+
+- **Did:** Student built the cart UI as a slide-over drawer rather than a route: `src/components/cartDrawer.tsx` (native `<dialog>` driven by `showModal()` / `close()` in a `useEffect`, `onCancel` intercepted to call `onClose`), with `drawerHeader.tsx`, `cartItemRow.tsx`, `cartFooter.tsx`, `emptyCartState.tsx` and an `IconX` asset. `QuantityStepper` was reworked to take `onIncrease` / `onDecrease` instead of a single `onChange`. `RootLayout` owns the open/closed state and passes `onOpenCart` to `Header`. Added `src/hooks/useDialogLock.ts` (Escape handler plus `body` scroll lock).
+- **Options considered:** Cart surface — a `/cart` route vs an overlay drawer. Criteria: what Feature 4's "cart persists across navigation" needs to demonstrate, and how each is driven in an E2E spec. Chosen by the student while implementing; not put to them as a decision point beforehand.
+- **Decision & justification:** Unresolved (not student's call) — the route-vs-drawer question was never asked. Note for the record: a drawer still satisfies Feature 4 because the cart lives in the persisted store, but it changes what an E2E "persists across navigation" spec has to do (navigate catalog ↔ about, then reopen the drawer, rather than visiting `/cart`).
+- **Concepts explained / code review raised:**
+  - `useDialogLock` is written but never imported anywhere — dead code. Its Escape handling also overlaps with `<dialog>`'s built-in Escape → `cancel` behaviour, which the drawer already handles via `onCancel`.
+  - `CartDrawer` returns `null` when closed _and_ calls `dialog.close()` in its effect; since the element is unmounted first, the close branch is unreachable.
+  - Cart totals are now computed inline in three places (`Header`, `CartDrawer`, and per-row in `CartItemRow`) while `selectTotalCount` / `selectTotalPrice` sit unused in the store.
+  - `TINT_CLASSES` is duplicated between `productCard.tsx` and `cartItemRow.tsx`; the latter's `getTintClass` re-introduces the dead `typeof id === 'number'` branch, since `Product['id']` is typed `number`.
+  - **Still not addressed, fourth review running:** `ProductCard` takes `quantity` / `onAdd` / `onDecrease` as props and `CatalogPage` subscribes to the whole `items` array, so every quantity change re-renders the entire grid (Feature 3, 15 pts).
+- **Verification:** `pnpm lint` clean, `pnpm exec tsc --noEmit` clean, `pnpm test` 1/1. `pnpm format` fails on 4 files.
+- **TODO:** Feature 6 rationale (5 pts, unwritten). Card subscription (Feature 3, 15 pts). Unit tests (Feature 8, 10 pts) and E2E (Feature 9, 15 pts) — nothing written yet. Three owed justifications. Reuse total selectors. "Failed to load characters" string in `catalogService.ts`.
+
+> **2026-12-27 — Correction:** earlier entries in this log repeatedly listed a missing `/cart` route as an outstanding item. That was the coach's error, not a gap in the student's work: `docs/TASK.md` Feature 4 asks for "a cart summary (e.g., sticky flyout)" that shows item count and totals and persists across navigation, and names a flyout as the example. The student's `CartDrawer` plus the sticky header summary satisfies Feature 4 as written; no route is required. The route-vs-drawer item is withdrawn, not unresolved.
+
+## 2026-12-27 — Partial updates: cards subscribe to the store directly (student-written)
+
+- **Did:** Student moved the cart subscription out of `CatalogPage` and into `ProductCard`, implementing the decision logged earlier. `ProductCardProps` is now just `{ product }`. The card selects its own quantity with `useCartStore((s) => s.items.find((i) => i.id === id)?.quantity ?? 0)` and pulls `addToCart` / `decreaseQuantity` in separate selectors. `CatalogPage` no longer imports the store — it maps loader data to cards and nothing else.
+- **Options considered:** Settled previously — props drilling from a subscribing page vs per-card subscription, weighed on which components re-render when one quantity changes.
+- **Decision & justification:** Card subscribes to the store itself. Justification still owed in the student's own words (outstanding since the shape was chosen).
+- **Concepts explained:** A Zustand selector re-renders its component only when the returned value changes by `Object.is`, so returning a primitive (the card's own quantity) isolates each card; actions created inside `create` keep a stable identity, so selecting them individually costs nothing, whereas selecting several into a fresh object literal would re-render on every store change. Confirmed Feature 4 is satisfied by the existing drawer and sticky header summary.
+- **Verification:** `pnpm lint` clean, `pnpm exec tsc --noEmit` clean, `pnpm test` 1/1. `pnpm format` fails on 6 files. Behavioural check with React DevTools "highlight updates" not yet run by the student.
+- **TODO:** Feature 6 rationale (5 pts). Unit tests (Feature 8, 10 pts) and E2E (Feature 9, 15 pts) — nothing written. Three owed justifications. `Header` and `CartDrawer` still recompute totals inline instead of using `selectTotalCount` / `selectTotalPrice`. Dead `useDialogLock` hook. Duplicated `TINT_CLASSES`. "Failed to load characters" string.
+
+## 2026-12-27 — Extract shared tint classes
+
+- **Did:** Student moved `TINT_CLASSES` into `src/constants/tintClasses.ts`; `productCard.tsx` and `cartItemRow.tsx` now import it instead of each declaring their own copy.
+- **Decision & justification:** n/a — refactor following code review, no design choice involved.
+- **Concepts explained / code review raised:** The constant is shared but the derivation is not — `productCard` indexes the array inline while `cartItemRow` keeps a `getTintClass` helper (still carrying the unreachable `typeof id === 'number'` branch) exported from a component module. Suggested colocating the helper with the constant so both components call one function.
+- **Verification:** `pnpm exec tsc --noEmit` clean, `pnpm format` clean. `pnpm lint` warns `max-lines-per-function` on `CartDrawer` (52 > 50).
+- **TODO:** Feature 6 rationale (5 pts) and tests (Features 8 and 9, 25 pts) still unwritten — the only remaining scored work. Three owed justifications. Total selectors unused in `Header` / `CartDrawer`. Dead `useDialogLock`. "Failed to load characters" string.
