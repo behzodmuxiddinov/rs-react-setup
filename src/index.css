@@ -7,7 +7,7 @@
 /* Default values = light theme */
 @theme {
   /* Layout */
-  --container-layout: 1280px;
+  --container-layout: 1448px;
   --container-drawer: 420px;
 
   /* Fonts */
@@ -91,7 +91,7 @@
   }
 
   #root {
-    @apply min-h-screen w-full;
+    @apply min-h-screen w-full max-w-layout mx-auto p-space-6;
   }
 
   a {
