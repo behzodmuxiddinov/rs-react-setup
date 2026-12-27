@@ -104,3 +104,39 @@
   - Dead code: the `numericId` block is commented out rather than deleted in `productCard.tsx`; `onAdd?.(product)` keeps optional chaining although `onAdd` is now a required prop.
 - **Verification:** `pnpm exec tsc --noEmit` clean; `pnpm test` 1/1 (no store tests yet); `pnpm lint` warns `max-lines-per-function` (54 > 50) on `ProductCard`; `pnpm format` fails on 3 files (indentation back to 4 spaces).
 - **TODO:** Reconcile the card wiring with the logged subscription decision. Justifications owed: product-copy, card-subscribes, persistence. No store unit tests yet (Feature 8). `/cart` route and cart page missing. Theme not started (Features 5, 6). "Failed to load characters" string in `catalogService.ts`.
+
+## 2026-12-27 — Header with cart summary and theme toggle (student-written)
+
+- **Did:** Student built `src/components/header.tsx` — sticky header with the shop title, a theme toggle button (sun/moon icons) and a cart button showing item count and total price. Added `src/types/common.type.ts` (`Theme` union + `ThemeTypes` const object) and sun/moon/basket icon components. Exported `CartState` from the store so the header can type its selectors. Theme state is held in `useState` inside `Header`, initialised from `localStorage` under `mini-shop:theme`, and applied to `document.documentElement.dataset.theme` in a `useEffect`.
+- **Options considered:** Not a new decision point — the theme implementation was already constrained by `docs/TASK.md` Feature 5, and the Context-vs-store question was logged earlier as still owing the student's rationale.
+- **Decision & justification:** Unresolved — the student has not yet confirmed the theme-in-Context decision; the code currently implements neither Context nor the store, but component-local `useState`.
+- **Concepts explained / code review raised:**
+  - **Theme is local state, not Context.** `useState` inside `Header` means no other component can read or change the theme. Feature 5 (15 pts) requires the switch to be implemented with the Context API, and Feature 6 (5 pts) requires the written rationale. As written, both are unmet.
+  - **The card subscription fix from the previous review has not been made.** `ProductCard` still receives `quantity`, `onAdd`, `onDecrease` as props and `CatalogPage` still subscribes to the whole `items` array, so every quantity change re-renders the entire grid — contrary to the student's own logged decision and to Feature 3.
+  - The header recomputes the cart totals inline with its own `reduce` calls, duplicating the `selectTotalCount` and `selectTotalPrice` selectors already exported from the store.
+  - `onOpenCart` is an optional prop with nothing passing it; the cart button currently does nothing, and there is still no `/cart` route.
+  - Applying the theme by writing `document.documentElement.dataset.theme` inside a `useEffect` is the right mechanism and matches the `@custom-variant dark` rule in `index.css`.
+- **Verification:** `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm format` all clean; `pnpm test` 1/1 (still no store, component or theme tests).
+- **TODO:** Move theme into a Context provider (Feature 5) and write the rationale (Feature 6). Move the cart subscription into `ProductCard` (Feature 3). Reuse the exported total selectors in the header. Justifications owed: product-copy, card-subscribes, persistence middleware. No tests yet (Feature 8), no E2E (Feature 9), `/cart` route missing, "Failed to load characters" string in `catalogService.ts`.
+
+## 2026-12-27 — Theme moved into React Context (student-written)
+
+- **Did:** Student moved the theme out of `Header`'s local state and into a Context: `src/context/themeContext.tsx` holds `ThemeProvider` (owns `theme` state, initialises from `localStorage` under `mini-shop:theme`, applies `document.documentElement.dataset.theme` in a `useEffect`, exposes `theme`, `setTheme`, `toggleTheme`) and a `useTheme` hook that throws when used outside the provider. `src/types/common.type.ts` was renamed to `src/types/theme.type.ts` and gained `ThemeContextValue`. `ThemeProvider` now wraps `RouterProvider` in `main.tsx`. `Header` consumes `useTheme()` and gained an `aria-label` on the toggle that reflects the current theme.
+- **Options considered:** Context vs store for the theme — settled earlier: `docs/TASK.md` Feature 5 requires the Context API.
+- **Decision & justification:** Theme in React Context, as the spec requires. Student acknowledged the earlier local-state version was a mistake and corrected it unprompted. The Feature 6 written rationale (why theme in Context, cart in the store) is **still owed** in the student's own words.
+- **Concepts explained / code review raised:**
+  - The context value is a fresh object literal on every `ThemeProvider` render, so every consumer re-renders whenever the provider does, even if `theme` is unchanged — the concrete form of "Context has no selective subscription", and a direct illustration of the Feature 6 argument.
+  - `setTheme` is exposed on the context value but nothing uses it; `toggleTheme` covers the use case.
+  - React 19 allows `<ThemeContext value={…}>` directly, without `.Provider`.
+  - Guarding `useTheme` with a thrown error gives consumers a non-optional type instead of `ThemeContextValue | undefined`.
+  - Outstanding from the previous review and **not yet addressed**: `ProductCard` still takes cart props while `CatalogPage` subscribes to the whole `items` array (Feature 3); `Header` still recomputes totals inline instead of using the exported `selectTotalCount` / `selectTotalPrice`.
+- **Verification:** `pnpm lint` clean, `pnpm exec tsc --noEmit` clean, `pnpm test` 1/1. `pnpm format` fails on `src/context/themeContext.tsx` (4-space indentation, stray semicolon after the `if` block in `useTheme`).
+- **TODO:** Feature 6 rationale. Card subscription (Feature 3). Reuse total selectors in the header. Justifications owed: product-copy, card-subscribes, persistence middleware. No tests yet (Feature 8), no E2E (Feature 9), `/cart` route missing, "Failed to load characters" string in `catalogService.ts`.
+
+## 2026-12-27 — Theme context: memoised value
+
+- **Did:** Student wrapped the context value in `useMemo` and removed the unused `setTheme` from `ThemeContextValue` and the provider's value.
+- **Decision & justification:** n/a — refinement following code review, no design choice involved.
+- **Concepts explained / code review raised:** `oxlint react(memo-dependencies)` flags the `useMemo` deps as `[theme]` while the value also closes over `toggleTheme`, which is recreated each render. Harmless today because `toggleTheme` only calls `setTheme` with the functional updater, but a stale closure waiting to happen. Two correct fixes offered — `useCallback([])` on `toggleTheme` and list it, or define `toggleTheme` inside the `useMemo` — for the student to choose between.
+- **Verification:** `pnpm exec tsc --noEmit` clean; `pnpm lint` one warning (above); `pnpm format` fails on `src/context/themeContext.tsx` (4-space indentation again).
+- **TODO:** Unchanged — Feature 6 rationale, card subscription (Feature 3), total selectors in the header, three owed justifications, tests, E2E, `/cart` route, "Failed to load characters" string.
