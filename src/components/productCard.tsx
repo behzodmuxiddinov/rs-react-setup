@@ -1,28 +1,18 @@
+import { useCartStore } from '../store/useCartStore';
 import type { Product } from '../types/product.type';
 import { QuantityStepper } from './quantityStepper';
-
-const TINT_CLASSES = [
-  'bg-tint-1',
-  'bg-tint-2',
-  'bg-tint-3',
-  'bg-tint-4',
-  'bg-tint-5',
-  'bg-tint-6',
-] as const;
+import { TINT_CLASSES } from '../constants/tintClasses';
 
 type ProductCardProps = {
   product: Product;
-  quantity?: number;
-  onAdd: (product: Product) => void;
-  onDecrease: (id: Product['id']) => void;
 };
 
-export const ProductCard = ({ product, quantity = 0, onAdd, onDecrease }: ProductCardProps) => {
+export const ProductCard = ({ product }: ProductCardProps) => {
   const { id, image, price, title } = product;
-  const handleQuantityChange = (nextQuantity: number) => {
-    if (nextQuantity > quantity) onAdd(product);
-    if (nextQuantity < quantity) onDecrease(id);
-  };
+  const quantity = useCartStore((s) => s.items.find((i) => i.id === id)?.quantity ?? 0);
+  const addToCart = useCartStore((s) => s.addToCart);
+  const onDecrease = useCartStore((s) => s.decreaseQuantity);
+
   const tintClass = TINT_CLASSES[id % TINT_CLASSES.length];
   const formattedPrice = price.toFixed(2);
   return (
@@ -43,11 +33,16 @@ export const ProductCard = ({ product, quantity = 0, onAdd, onDecrease }: Produc
         <div className="flex items-end justify-between gap-space-3">
           <p className="text-sm text-fg-muted">${formattedPrice}</p>
           {quantity > 0 ? (
-            <QuantityStepper value={quantity} label={title} onChange={handleQuantityChange} />
+            <QuantityStepper
+              value={quantity}
+              label={title}
+              onDecrease={() => onDecrease(product.id)}
+              onIncrease={() => addToCart(product)}
+            />
           ) : (
             <button
               type="button"
-              onClick={() => onAdd?.(product)}
+              onClick={() => addToCart?.(product)}
               className="h-control shrink-0 cursor-pointer rounded-md border border-line bg-surface px-space-4 text-sm font-medium text-fg transition-colors hover:border-accent hover:bg-accent hover:text-on-accent"
             >
               Add to cart
