@@ -173,3 +173,12 @@
 - **Concepts explained / code review raised:** The constant is shared but the derivation is not — `productCard` indexes the array inline while `cartItemRow` keeps a `getTintClass` helper (still carrying the unreachable `typeof id === 'number'` branch) exported from a component module. Suggested colocating the helper with the constant so both components call one function.
 - **Verification:** `pnpm exec tsc --noEmit` clean, `pnpm format` clean. `pnpm lint` warns `max-lines-per-function` on `CartDrawer` (52 > 50).
 - **TODO:** Feature 6 rationale (5 pts) and tests (Features 8 and 9, 25 pts) still unwritten — the only remaining scored work. Three owed justifications. Total selectors unused in `Header` / `CartDrawer`. Dead `useDialogLock`. "Failed to load characters" string.
+
+## 2026-12-28 — Feature 6: Context-vs-store rationale (student's own words)
+
+- **Did:** Student wrote the required rationale for Feature 6.
+- **Rationale (student's words, verbatim):**
+  > when a context provider's value changes, components consuming that context are notified and may re-render. In Zustand components can subscribe to spesific slices and wont re-render because of changing value of unrelated slice
+- **Decision & justification:** Theme in React Context, cart in the Zustand store — justified by the student as above: Context notifies every consumer on any value change, while Zustand lets a component subscribe to a specific slice and skip re-renders caused by unrelated changes. This also supplies the long-outstanding justification for the per-card subscription decision.
+- **Concepts explained / feedback given:** The mechanism half is correct and matches the code the student wrote (the memoised context value, and `ProductCard` selecting only its own quantity). Noted that the rationale states why the cart suits a store but does not yet say why the theme is a _good_ fit for Context — the frequency argument (a theme changes on a rare user action and every consumer re-rendering costs nothing, whereas cart quantities change constantly). Left to the student to decide whether to add that half.
+- **TODO:** Unit tests (Feature 8, 10 pts) and E2E (Feature 9, 15 pts) still unwritten — the only scored work left. Total selectors unused in `Header` / `CartDrawer`. Dead `useDialogLock`. "Failed to load characters" string.
