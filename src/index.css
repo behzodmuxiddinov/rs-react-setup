@@ -1,0 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+/* `dark:` utilities follow the data-theme attribute, not the OS setting */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Default values = light theme */
+@theme {
+  /* Layout */
+  --container-layout: 1448px;
+  --container-drawer: 420px;
+
+  /* Fonts */
+  --font-sans: 'Onest', system-ui, sans-serif;
+
+  /* Colors */
+  --color-bg: #eef2f0;
+  --color-surface: #ffffff;
+  --color-line: #dae1dd;
+
+  --color-fg: #13201b;
+  --color-fg-muted: #55645d;
+
+  --color-accent: #0e5a43;
+  --color-accent-hover: #0a4534;
+  --color-on-accent: #ffffff;
+
+  --color-overlay: rgb(8 16 13 / 0.5);
+
+  /* Product tiles (same in both themes) */
+  --color-tint-1: #f6c9b8;
+  --color-tint-2: #f5de9a;
+  --color-tint-3: #bfd6f2;
+  --color-tint-4: #bfe0cd;
+  --color-tint-5: #d9cdee;
+  --color-tint-6: #d5dad8;
+
+  /* Spacing */
+  --spacing-space-1: 4px;
+  --spacing-space-2: 8px;
+  --spacing-space-3: 12px;
+  --spacing-space-4: 16px;
+  --spacing-space-5: 20px;
+  --spacing-space-6: 24px;
+  --spacing-space-7: 28px;
+  --spacing-space-8: 32px;
+  --spacing-space-10: 40px;
+
+  /* Sizes */
+  --spacing-icon: 20px;
+  --spacing-control: 44px;
+  --spacing-control-lg: 48px;
+  --spacing-thumb: 76px;
+
+  /* Radius */
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Typography */
+  --text-sm: 15px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-3xl: 30px;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  /* Only the colors that differ from the light theme */
+  [data-theme='dark'] {
+    color-scheme: dark;
+
+    --color-bg: #0e1512;
+    --color-surface: #19221e;
+    --color-line: #2c3833;
+
+    --color-fg: #eaf1ed;
+    --color-fg-muted: #a0b0a8;
+
+    --color-accent: #86ddb9;
+    --color-accent-hover: #a9ebcf;
+    --color-on-accent: #0b2219;
+  }
+
+  body {
+    @apply bg-bg font-sans text-base text-fg;
+  }
+
+  #root {
+    @apply min-h-screen w-full max-w-layout mx-auto p-space-6;
+  }
+
+  a {
+    @apply text-accent hover:text-accent-hover;
+  }
+}
