@@ -1,4 +1,4 @@
-export const IconSun = () => {
+export const IconX = () => {
   return (
     <svg
       className="h-icon w-icon"

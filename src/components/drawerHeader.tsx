@@ -1,3 +1,5 @@
+import { IconX } from '../assets/icons/IconX';
+
 type DrawerHeaderProps = {
   title: string;
   onClose: () => void;
@@ -13,17 +15,7 @@ export const DrawerHeader = ({ title, onClose }: DrawerHeaderProps) => {
         aria-label="Close drawer"
         className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-bg hover:text-fg"
       >
-        <svg
-          className="h-icon w-icon"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
+        <IconX />
       </button>
     </div>
   );
